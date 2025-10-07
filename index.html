@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>光的偏振现象互动思维导图</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: #fff;
+        }
+        
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            width: 100%;
+            max-width: 1200px;
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            margin-bottom: 20px;
+            opacity: 0.9;
+        }
+        
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            max-width: 800px;
+            text-align: center;
+        }
+        
+        .blackboard {
+            background: #2c5530;
+            border: 15px solid #8B4513;
+            border-radius: 10px;
+            width: 100%;
+            max-width: 1200px;
+            min-height: 600px;
+            position: relative;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .content-container {
+            display: flex;
+            flex: 1;
+            gap: 20px;
+        }
+        
+        .phenomena-container, .laws-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        
+        .section-title {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+        
+        .phenomenon, .law {
+            background: #f5f5dc;
+            color: #333;
+            padding: 15px;
+            border-radius: 8px;
+            cursor: move;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        
+        .phenomenon:hover, .law:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.3);
+        }
+        
+        .phenomenon h3, .law h3 {
+            margin-bottom: 10px;
+            color: #2c5530;
+            border-bottom: 2px solid #8B4513;
+            padding-bottom: 5px;
+        }
+        
+        .phenomenon p, .law p {
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .matching-area {
+            flex: 2;
+            background: rgba(245, 245, 220, 0.2);
+            border-radius: 8px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 400px;
+            position: relative;
+        }
+        
+        .match-instruction {
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+        
+        .drop-zone {
+            width: 100%;
+            height: 100%;
+            border: 2px dashed #8B4513;
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: #f5f5dc;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        
+        .drop-zone.active {
+            background: rgba(139, 69, 19, 0.2);
+            border-color: #f5f5dc;
+        }
+        
+        .match-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            justify-content: center;
+            width: 100%;
+        }
+        
+        .match-item {
+            background: #f5f5dc;
+            color: #333;
+            padding: 15px;
+            border-radius: 8px;
+            width: 45%;
+            min-height: 100px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+        
+        .match-item.correct {
+            background: #d4edda;
+            border: 2px solid #28a745;
+        }
+        
+        .match-item.incorrect {
+            background: #f8d7da;
+            border: 2px solid #dc3545;
+        }
+        
+        .match-item h4 {
+            margin-bottom: 8px;
+            color: #2c5530;
+        }
+        
+        .match-item p {
+            font-size: 0.85rem;
+            line-height: 1.3;
+        }
+        
+        .connection {
+            position: absolute;
+            height: 2px;
+            background: #8B4513;
+            transform-origin: 0 0;
+            z-index: 1;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }
+        
+        .connection.show {
+            opacity: 1;
+        }
+        
+        .feedback {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            padding: 10px 15px;
+            border-radius: 5px;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+        
+        .feedback.correct {
+            background: #28a745;
+            color: white;
+            opacity: 1;
+        }
+        
+        .feedback.incorrect {
+            background: #dc3545;
+            color: white;
+            opacity: 1;
+        }
+        
+        .controls {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        button {
+            background: #8B4513;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: background 0.3s;
+        }
+        
+        button:hover {
+            background: #A0522D;
+        }
+        
+        .explanation-panel {
+            margin-top: 20px;
+            background: rgba(245, 245, 220, 0.9);
+            border-radius: 8px;
+            padding: 20px;
+            color: #333;
+            width: 100%;
+            max-width: 1200px;
+            display: none;
+        }
+        
+        .explanation-panel h3 {
+            margin-bottom: 15px;
+            color: #2c5530;
+            border-bottom: 2px solid #8B4513;
+            padding-bottom: 5px;
+        }
+        
+        .explanation-content {
+            line-height: 1.6;
+        }
+        
+        @media (max-width: 768px) {
+            .content-container {
+                flex-direction: column;
+            }
+            
+            .match-item {
+                width: 100%;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>光的偏振现象互动思维导图</h1>
+        <p class="subtitle">通过拖拽将现象与相关定律进行匹配，学习光的偏振原理</p>
+    </div>
+    
+    <div class="instructions">
+        <p>请将左侧的物理现象拖拽到右侧对应的物理定律上，完成匹配后点击"验证答案"按钮检查是否正确。</p>
+    </div>
+    
+    <div class="blackboard">
+        <div class="content-container">
+            <div class="phenomena-container">
+                <h2 class="section-title">物理现象</h2>
+                <div class="phenomenon" id="double-slit" draggable="true">
+                    <h3>双缝干涉</h3>
+                    <p>光通过两个狭缝后形成明暗相间的干涉条纹，表明光具有波动性。</p>
+                </div>
+                <div class="phenomenon" id="polarized-light" draggable="true">
+                    <h3>线偏振光光强随夹角的变化</h3>
+                    <p>当偏振片旋转时，透射光强度随偏振方向夹角余弦的平方变化。</p>
+                </div>
+                <div class="phenomenon" id="reflection-polarization" draggable="true">
+                    <h3>反射光的偏振性</h3>
+                    <p>当光以特定角度（布儒斯特角）入射时，反射光为完全线偏振光。</p>
+                </div>
+            </div>
+            
+            <div class="matching-area">
+                <div class="match-instruction">将现象拖拽到对应的定律上</div>
+                <div class="drop-zone" id="drop-zone">
+                    <div class="match-container" id="match-container">
+                        <div class="match-item" id="law-wave">
+                            <h4>光的波动性</h4>
+                            <p>双缝干涉现象表明光具有波动性质，能够产生干涉和衍射现象。</p>
+                        </div>
+                        <div class="match-item" id="law-malus">
+                            <h4>马吕斯定律</h4>
+                            <p>I = I₀cos²θ，其中I是通过偏振片后的光强，I₀是入射光强，θ是偏振方向夹角。</p>
+                        </div>
+                        <div class="match-item" id="law-brewster">
+                            <h4>布儒斯特定律</h4>
+                            <p>tan θ_B = n₂/n₁，其中θ_B是布儒斯特角，n₁和n₂是两种介质的折射率。</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="feedback" id="feedback"></div>
+            </div>
+            
+            <div class="laws-container">
+                <h2 class="section-title">物理定律</h2>
+                <div class="law" id="law-wave-orig">
+                    <h3>光的波动性</h3>
+                    <p>光具有波动性质，能够产生干涉和衍射现象。</p>
+                </div>
+                <div class="law" id="law-malus-orig">
+                    <h3>马吕斯定律</h3>
+                    <p>I = I₀cos²θ，描述线偏振光通过偏振片后的光强变化。</p>
+                </div>
+                <div class="law" id="law-brewster-orig">
+                    <h3>布儒斯特定律</h3>
+                    <p>tan θ_B = n₂/n₁，描述反射光完全偏振时的入射角。</p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="controls">
+        <button id="validate-btn">验证答案</button>
+        <button id="reset-btn">重置匹配</button>
+        <button id="explain-btn">查看解释</button>
+    </div>
+    
+    <div class="explanation-panel" id="explanation-panel">
+        <h3>光的偏振现象与定律解释</h3>
+        <div class="explanation-content" id="explanation-content">
+            <!-- 解释内容将通过JavaScript动态添加 -->
+        </div>
+    </div>
+
+    <script>
+        // 定义正确的匹配关系
+        const correctMatches = {
+            'double-slit': 'law-wave',
+            'polarized-light': 'law-malus',
+            'reflection-polarization': 'law-brewster'
+        };
+        
+        // 存储用户当前的匹配
+        let userMatches = {};
+        
+        // 获取DOM元素
+        const phenomena = document.querySelectorAll('.phenomenon');
+        const laws = document.querySelectorAll('.match-item');
+        const dropZone = document.getElementById('drop-zone');
+        const validateBtn = document.getElementById('validate-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const explainBtn = document.getElementById('explain-btn');
+        const feedback = document.getElementById('feedback');
+        const explanationPanel = document.getElementById('explanation-panel');
+        const explanationContent = document.getElementById('explanation-content');
+        
+        // 添加拖拽事件监听器
+        phenomena.forEach(phenomenon => {
+            phenomenon.addEventListener('dragstart', handleDragStart);
+        });
+        
+        laws.forEach(law => {
+            law.addEventListener('dragover', handleDragOver);
+            law.addEventListener('drop', handleDrop);
+            law.addEventListener('dragenter', handleDragEnter);
+            law.addEventListener('dragleave', handleDragLeave);
+        });
+        
+        // 按钮事件监听器
+        validateBtn.addEventListener('click', validateMatches);
+        resetBtn.addEventListener('click', resetMatches);
+        explainBtn.addEventListener('click', showExplanation);
+        
+        // 拖拽开始处理
+        function handleDragStart(e) {
+            e.dataTransfer.setData('text/plain', e.target.id);
+            e.dataTransfer.effectAllowed = 'move';
+        }
+        
+        // 拖拽经过处理
+        function handleDragOver(e) {
+            e.preventDefault();
+            e.dataTransfer.dropEffect = 'move';
+        }
+        
+        // 拖拽进入处理
+        function handleDragEnter(e) {
+            e.preventDefault();
+            e.target.classList.add('active');
+        }
+        
+        // 拖拽离开处理
+        function handleDragLeave(e) {
+            e.preventDefault();
+            e.target.classList.remove('active');
+        }
+        
+        // 放置处理
+        function handleDrop(e) {
+            e.preventDefault();
+            e.target.classList.remove('active');
+            
+            const phenomenonId = e.dataTransfer.getData('text/plain');
+            const lawId = e.target.id;
+            
+            // 检查是否放置在了正确的区域
+            if (laws.length && Array.from(laws).some(law => law.id === lawId)) {
+                userMatches[phenomenonId] = lawId;
+                
+                // 更新UI显示匹配
+                const phenomenon = document.getElementById(phenomenonId);
+                const law = document.getElementById(lawId);
+                
+                // 创建连接线
+                createConnection(phenomenon, law);
+                
+                // 显示匹配成功提示
+                showFeedback(`已将 ${getPhenomenonName(phenomenonId)} 与 ${getLawName(lawId)} 匹配`, 'correct');
+            }
+        }
+        
+        // 创建连接线
+        function createConnection(phenomenon, law) {
+            const connection = document.createElement('div');
+            connection.className = 'connection';
+            connection.id = `conn-${phenomenon.id}-${law.id}`;
+            
+            const phenomenonRect = phenomenon.getBoundingClientRect();
+            const lawRect = law.getBoundingClientRect();
+            const dropZoneRect = dropZone.getBoundingClientRect();
+            
+            const startX = phenomenonRect.left + phenomenonRect.width/2 - dropZoneRect.left;
+            const startY = phenomenonRect.top + phenomenonRect.height/2 - dropZoneRect.top;
+            
+            const endX = lawRect.left + lawRect.width/2 - dropZoneRect.left;
+            const endY = lawRect.top + lawRect.height/2 - dropZoneRect.top;
+            
+            const length = Math.sqrt(Math.pow(endX - startX, 2) + Math.pow(endY - startY, 2));
+            const angle = Math.atan2(endY - startY, endX - startX) * 180 / Math.PI;
+            
+            connection.style.width = `${length}px`;
+            connection.style.top = `${startY}px`;
+            connection.style.left = `${startX}px`;
+            connection.style.transform = `rotate(${angle}deg)`;
+            
+            dropZone.appendChild(connection);
+            
+            // 显示连接线
+            setTimeout(() => {
+                connection.classList.add('show');
+            }, 100);
+        }
+        
+        // 验证匹配
+        function validateMatches() {
+            let allCorrect = true;
+            
+            // 检查每个现象是否匹配正确
+            for (const [phenomenonId, correctLawId] of Object.entries(correctMatches)) {
+                const userLawId = userMatches[phenomenonId];
+                const lawElement = document.getElementById(userLawId || '');
+                
+                if (userLawId === correctLawId) {
+                    // 匹配正确
+                    if (lawElement) {
+                        lawElement.classList.add('correct');
+                        lawElement.classList.remove('incorrect');
+                    }
+                } else {
+                    // 匹配错误
+                    allCorrect = false;
+                    if (lawElement) {
+                        lawElement.classList.add('incorrect');
+                        lawElement.classList.remove('correct');
+                    }
+                }
+            }
+            
+            // 显示反馈
+            if (allCorrect && Object.keys(userMatches).length === Object.keys(correctMatches).length) {
+                showFeedback('恭喜！所有匹配都正确！', 'correct');
+            } else {
+                showFeedback('部分匹配不正确，请检查并修正', 'incorrect');
+            }
+        }
+        
+        // 重置匹配
+        function resetMatches() {
+            userMatches = {};
+            
+            // 移除所有连接线
+            const connections = document.querySelectorAll('.connection');
+            connections.forEach(conn => {
+                conn.classList.remove('show');
+                setTimeout(() => {
+                    if (conn.parentNode) {
+                        conn.parentNode.removeChild(conn);
+                    }
+                }, 500);
+            });
+            
+            // 重置匹配项样式
+            laws.forEach(law => {
+                law.classList.remove('correct');
+                law.classList.remove('incorrect');
+            });
+            
+            // 隐藏反馈
+            feedback.textContent = '';
+            feedback.className = 'feedback';
+            
+            // 隐藏解释面板
+            explanationPanel.style.display = 'none';
+        }
+        
+        // 显示解释
+        function showExplanation() {
+            // 构建解释内容
+            let explanationHTML = '';
+            
+            if (Object.keys(userMatches).length === 0) {
+                explanationHTML = '<p>请先进行匹配，然后查看解释。</p>';
+            } else {
+                explanationHTML = `
+                    <h4>光的偏振现象与定律关系</h4>
+                    <p>以下是您匹配的关系解释：</p>
+                    <ul>
+                `;
+                
+                for (const [phenomenonId, lawId] of Object.entries(userMatches)) {
+                    const phenomenonName = getPhenomenonName(phenomenonId);
+                    const lawName = getLawName(lawId);
+                    const isCorrect = correctMatches[phenomenonId] === lawId;
+                    
+                    explanationHTML += `
+                        <li>
+                            <strong>${phenomenonName}</strong> → <strong>${lawName}</strong>
+                            ${isCorrect ? 
+                                '<span style="color: green;">✓ 正确</span>' : 
+                                '<span style="color: red;">✗ 错误</span>'}
+                            <p>${getExplanation(phenomenonId, lawId)}</p>
+                        </li>
+                    `;
+                }
+                
+                explanationHTML += '</ul>';
+            }
+            
+            explanationContent.innerHTML = explanationHTML;
+            explanationPanel.style.display = 'block';
+        }
+        
+        // 获取现象名称
+        function getPhenomenonName(id) {
+            const names = {
+                'double-slit': '双缝干涉',
+                'polarized-light': '线偏振光光强随夹角的变化',
+                'reflection-polarization': '反射光的偏振性'
+            };
+            return names[id];
+        }
+        
+        // 获取定律名称
+        function getLawName(id) {
+            const names = {
+                'law-wave': '光的波动性',
+                'law-malus': '马吕斯定律',
+                'law-brewster': '布儒斯特定律'
+            };
+            return names[id];
+        }
+        
+        // 获取解释
+        function getExplanation(phenomenonId, lawId) {
+            const explanations = {
+                'double-slit-law-wave': '双缝干涉现象是光的波动性的直接证据，当光通过两个狭缝时，会产生干涉条纹，这种现象只能用波动理论解释。',
+                'polarized-light-law-malus': '线偏振光通过偏振片后，其光强与偏振方向和偏振片透光轴夹角有关，这一关系由马吕斯定律精确描述。',
+                'reflection-polarization-law-brewster': '当光以布儒斯特角入射时，反射光会成为完全线偏振光，这一现象由布儒斯特定律定量描述。'
+            };
+            
+            const key = `${phenomenonId}-${lawId}`;
+            return explanations[key] || '这种匹配关系没有对应的解释。';
+        }
+        
+        // 显示反馈
+        function showFeedback(message, type) {
+            feedback.textContent = message;
+            feedback.className = `feedback ${type}`;
+            
+            // 3秒后隐藏反馈
+            setTimeout(() => {
+                feedback.className = 'feedback';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
